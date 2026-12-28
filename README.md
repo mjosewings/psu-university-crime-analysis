@@ -51,7 +51,7 @@ The schema is designed to support:
 ---
 
 ## 📦 Repository Structure
-```text
+```
 psu-university-crime-analysis/
 │
 ├── data/
@@ -97,4 +97,4 @@ psu-university-crime-analysis/
 ├── LICENSE
 ├── .gitignore
 └── requirements.txt
-``
+```
