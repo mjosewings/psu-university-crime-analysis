@@ -14,6 +14,9 @@ def get_ingestion_runs(
         limit: int = Query(default=20, ge=1, le=100),
         db: Session = Depends(get_db),
 ):
+    total = db.execute(
+        text("SELECT COUNT(*) FROM ingestion_runs")
+    ).scalar_one()
     rows = db.execute(
         text("""
              SELECT
@@ -38,7 +41,7 @@ def get_ingestion_runs(
     ).mappings().all()
 
     return {
-        "total": len(rows),
+        "total": total,
         "data": [dict(row) for row in rows],
     }
 
@@ -97,16 +100,24 @@ def get_quality_issues(
             FROM data_quality_issues q
             WHERE 1 = 1 \
             """
+    count_query = """
+        SELECT COUNT(*)
+        FROM data_quality_issues q
+        WHERE 1 = 1
+    """
 
     params = {"limit": limit}
 
     if severity:
+        count_query += " AND q.severity = :severity"
         query += " AND q.severity = :severity"
         params["severity"] = severity
 
     if resolved:
+        count_query += " AND q.resolved_at IS NOT NULL"
         query += " AND q.resolved_at IS NOT NULL"
     else:
+        count_query += " AND q.resolved_at IS NULL"
         query += " AND q.resolved_at IS NULL"
 
     query += """
@@ -118,8 +129,9 @@ def get_quality_issues(
         text(query),
         params,
     ).mappings().all()
+    total = db.execute(text(count_query), params).scalar_one()
 
     return {
-        "total": len(rows),
+        "total": total,
         "data": [dict(row) for row in rows],
     }

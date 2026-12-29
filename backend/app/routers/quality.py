@@ -119,21 +119,25 @@ def list_quarantined_records(
     if status and status not in {"pending", "reviewed", "resolved"}:
         raise HTTPException(status_code=400, detail="Invalid quarantine status.")
 
+    count_query = "SELECT COUNT(*) FROM incident_quarantine WHERE 1 = 1"
     query = "SELECT * FROM incident_quarantine WHERE 1 = 1"
     params: dict[str, object] = {"limit": limit, "offset": offset}
 
     if status:
+        count_query += " AND status = :status"
         query += " AND status = :status"
         params["status"] = status
 
     if run_id is not None:
+        count_query += " AND run_id = :run_id"
         query += " AND run_id = :run_id"
         params["run_id"] = run_id
 
     query += " ORDER BY created_at DESC, quarantine_id DESC LIMIT :limit OFFSET :offset"
+    total = db.execute(text(count_query), params).scalar_one()
     rows = db.execute(text(query), params).mappings().all()
     return {
-        "total": len(rows),
+        "total": total,
         "data": [_decode_json_fields(dict(row)) for row in rows],
     }
 
@@ -170,23 +174,28 @@ def list_quality_issues(
     if severity and severity not in {"info", "warning", "error"}:
         raise HTTPException(status_code=400, detail="Invalid issue severity.")
 
+    count_query = "SELECT COUNT(*) FROM data_quality_issues WHERE 1 = 1"
     query = "SELECT * FROM data_quality_issues WHERE 1 = 1"
     params: dict[str, object] = {"limit": limit, "offset": offset}
 
     if severity:
+        count_query += " AND severity = :severity"
         query += " AND severity = :severity"
         params["severity"] = severity
 
     if resolved is not None:
+        count_query += " AND resolved_at IS " + ("NOT " if resolved else "") + "NULL"
         query += " AND resolved_at IS " + ("NOT " if resolved else "") + "NULL"
 
     if run_id is not None:
+        count_query += " AND run_id = :run_id"
         query += " AND run_id = :run_id"
         params["run_id"] = run_id
 
     query += " ORDER BY created_at DESC, issue_id DESC LIMIT :limit OFFSET :offset"
+    total = db.execute(text(count_query), params).scalar_one()
     rows = db.execute(text(query), params).mappings().all()
-    return {"total": len(rows), "data": [dict(row) for row in rows]}
+    return {"total": total, "data": [dict(row) for row in rows]}
 
 
 @router.patch("/quarantine/{quarantine_id}")

@@ -477,6 +477,40 @@ def test_quality_summary_returns_live_run_and_review_counts(db):
     }]
 
 
+def test_quality_lists_report_unfiltered_totals(db):
+    run_ingestion(
+        db,
+        source_url="https://example.test/crime-log",
+        days_back=30,
+        collect_fn=fixed_collection([
+            make_record(incident_number="24UPTOTAL1", reported_datetime="not a date"),
+            make_record(incident_number="24UPTOTAL2", reported_datetime="not a date"),
+            make_record(incident_number="24UPTOTAL3", reported_datetime="not a date"),
+        ]),
+    )
+
+    quarantine = list_quarantined_records(
+        status="pending",
+        run_id=None,
+        limit=1,
+        offset=0,
+        db=db,
+    )
+    issues = list_quality_issues(
+        severity="error",
+        resolved=False,
+        run_id=None,
+        limit=1,
+        offset=0,
+        db=db,
+    )
+
+    assert quarantine["total"] == 3
+    assert len(quarantine["data"]) == 1
+    assert issues["total"] == 3
+    assert len(issues["data"]) == 1
+
+
 def test_quality_http_routes_and_patch_cors(db):
     run = run_ingestion(
         db,
@@ -624,10 +658,17 @@ def test_ingestion_history_uses_the_database_run_columns(db):
         days_back=30,
         collect_fn=fixed_collection([]),
     )
+    run_ingestion(
+        db,
+        source_url="https://example.test/crime-log",
+        days_back=30,
+        collect_fn=fixed_collection([]),
+    )
 
     result = get_ingestion_runs(limit=1, db=db)
 
-    assert result["total"] == 1
+    assert result["total"] == 2
+    assert len(result["data"]) == 1
     assert result["data"][0]["fetched_count"] == 0
     assert result["data"][0]["inserted_count"] == 0
     assert result["data"][0]["page_count"] == 2
