@@ -1,0 +1,35 @@
+:root {
+  --surface-page: #f5f6f8;
+  --surface-card: #ffffff;
+  --surface-sunken: #eef0f4;
+  --border-hairline: #e0e3e9;
+  --text-primary: #1c1f26;
+  --text-secondary: #565c6b;
+  --text-muted: #8a90a0;
+
+  --chart-accent: #1e407c;
+  --chart-accent-soft: rgba(30, 64, 124, 0.12);
+  --chart-grid: #e6e8ee;
+
+  --status-high: #b3462c;
+  --status-medium: #c98b2e;
+  --status-low: #3b6d11;
+}
+
+.dark {
+  --surface-page: #0a1628;
+  --surface-card: #0f1f38;
+  --surface-sunken: #0d1a30;
+  --border-hairline: #1e2c47;
+  --text-primary: #e7ebf2;
+  --text-secondary: #a3adc2;
+  --text-muted: #6b7690;
+
+  --chart-accent: #96bee6;
+  --chart-accent-soft: rgba(150, 190, 230, 0.14);
+  --chart-grid: #1c2942;
+
+  --status-high: #e0785e;
+  --status-medium: #eab35f;
+  --status-low: #97c459;
+}
