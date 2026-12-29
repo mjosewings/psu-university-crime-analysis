@@ -147,6 +147,14 @@ def parse_incidents(
             logger.debug(soup.prettify()[:2000])
         return incidents
 
+    def field_text(block, field_name: str, separator: str = " ") -> str:
+        elements = block.select(f"div.field--name-{field_name} .field__item")
+        values = [
+            element.get_text(separator=separator, strip=True)
+            for element in elements
+        ]
+        return separator.join(value for value in values if value)
+
     for idx, block in enumerate(blocks):
         incident = {
             "campus": campus_label,
@@ -173,29 +181,35 @@ def parse_incidents(
                     incident["campus_code"] = code_match.group(1)
 
             # Extract Reported datetime
-            reported_elem = block.select_one("div.field--name-field-reported .field__item")
-            if reported_elem:
-                incident["reported_datetime"] = reported_elem.get_text(strip=True)
+            incident["reported_datetime"] = field_text(
+                block,
+                "field-reported",
+            )
 
             # Extract Occurred datetime (may be a range)
-            occurred_elem = block.select_one("div.field--name-field-occurred .field__item")
-            if occurred_elem:
-                incident["occurred_datetime"] = occurred_elem.get_text(strip=True)
+            incident["occurred_datetime"] = field_text(
+                block,
+                "field-occurred",
+            )
 
             # Extract Nature of Incident
-            nature_elem = block.select_one("div.field--name-field-nature-of-incident1 .field__item")
-            if nature_elem:
-                incident["nature_of_incident"] = nature_elem.get_text(strip=True)
+            incident["nature_of_incident"] = field_text(
+                block,
+                "field-nature-of-incident1",
+            )
 
             # Extract Offenses
-            offenses_elem = block.select_one("div.field--name-field-offenses1 .field__item")
-            if offenses_elem:
-                incident["offenses"] = offenses_elem.get_text(strip=True)
+            incident["offenses"] = field_text(
+                block,
+                "field-offenses1",
+                "\n",
+            )
 
             # Extract Location
-            location_elem = block.select_one("div.field--name-field-location .field__item")
-            if location_elem:
-                incident["location"] = location_elem.get_text(strip=True)
+            incident["location"] = field_text(
+                block,
+                "field-location",
+            )
 
             if debug and idx == 0:
                 logger.debug(f"First incident parsed:")
