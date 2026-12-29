@@ -99,5 +99,4 @@ npm run build
 ```
 
 ## Data and attribution
-
 The application collects records from the [Penn State Daily Crime Log](https://www.police.psu.edu/daily-crime-log). It is an independent research and analytics project, not an official Penn State product. The supplied Penn State mark is used for project identification and does not imply University endorsement.
