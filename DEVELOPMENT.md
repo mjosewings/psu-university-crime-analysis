@@ -47,7 +47,7 @@ Backend settings are loaded from `backend/.env` by Pydantic settings:
 | Variable | Purpose | Default/example |
 | --- | --- | --- |
 | `DATABASE_URL` | PostgreSQL connection string | Required |
-| `SOURCE_URL` | Daily Crime Log source URL | Set in `backend/.env.example` |
+| `SOURCE_URL` | Daily Crime Log source URL | Required; set in `backend/.env.example` |
 | `LOOKBACK_DAYS` | Number of days collected per ingestion run | `30` |
 | `FRONTEND_ORIGIN` | Single allowed CORS origin | `http://localhost:5173` |
 | `APP_NAME` | FastAPI application title | `PSU Campus Crime Analytics API` |

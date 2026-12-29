@@ -57,7 +57,7 @@ cp .env.example .env
 ```
 
 On Windows PowerShell, activate the environment with
-`.\\.venv\\Scripts\\Activate.ps1` instead.
+`.\.venv\Scripts\Activate.ps1` instead.
 
 Set `DATABASE_URL` in `backend/.env` to a PostgreSQL connection string. The
 other values configure the API title, source URL, rolling ingestion lookback,
