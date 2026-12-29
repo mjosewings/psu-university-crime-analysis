@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import mapboxgl from 'mapbox-gl'
 import 'mapbox-gl/dist/mapbox-gl.css'
 
@@ -23,40 +23,58 @@ export function CampusMap({ points, theme }: CampusMapProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<mapboxgl.Map | null>(null)
   const markersRef = useRef<mapboxgl.Marker[]>([])
+  const themeRef = useRef(theme)
+  const [mapLoaded, setMapLoaded] = useState(false)
+  const [mapError, setMapError] = useState<string | null>(null)
+  const [retryVersion, setRetryVersion] = useState(0)
 
   const token = import.meta.env.VITE_MAPBOX_TOKEN
 
-  // Create the map once.
   useEffect(() => {
     if (!token || !containerRef.current || mapRef.current) return
 
+    setMapLoaded(false)
+    setMapError(null)
     mapboxgl.accessToken = token
-    mapRef.current = new mapboxgl.Map({
+    const map = new mapboxgl.Map({
       container: containerRef.current,
       style: STYLE_URL[theme],
       center: [-77.6, 40.9],
       zoom: 5.8,
       attributionControl: true,
     })
-    mapRef.current.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'top-right')
+    mapRef.current = map
+    map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'top-right')
+
+    const handleLoad = () => setMapLoaded(true)
+    const handleError = (event: mapboxgl.ErrorEvent) => {
+      if (!map.isStyleLoaded()) {
+        setMapError(event.error.message || 'The map could not be loaded.')
+      }
+    }
+    map.on('load', handleLoad)
+    map.on('error', handleError)
 
     return () => {
-      mapRef.current?.remove()
+      map.off('load', handleLoad)
+      map.off('error', handleError)
+      markersRef.current.forEach((marker) => marker.remove())
+      markersRef.current = []
+      map.remove()
       mapRef.current = null
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token])
+  }, [retryVersion, token])
 
-  // Swap style when theme changes.
   useEffect(() => {
-    if (mapRef.current) {
-      mapRef.current.setStyle(STYLE_URL[theme])
+    if (themeRef.current !== theme) {
+      mapRef.current?.setStyle(STYLE_URL[theme])
+      themeRef.current = theme
     }
   }, [theme])
 
-  // Rebuild markers whenever the data changes.
   useEffect(() => {
-    if (!mapRef.current) return
+    const map = mapRef.current
+    if (!map || !mapLoaded || mapError) return
 
     markersRef.current.forEach((m) => m.remove())
     markersRef.current = []
@@ -96,7 +114,7 @@ export function CampusMap({ points, theme }: CampusMapProps) {
       const marker = new mapboxgl.Marker({ element: el })
         .setLngLat([point.lng, point.lat])
         .setPopup(popup)
-        .addTo(mapRef.current!)
+        .addTo(map)
 
       el.addEventListener('focus', () => { el.style.outline = '3px solid var(--focus-ring)' })
       el.addEventListener('blur', () => { el.style.outline = 'none' })
@@ -109,7 +127,7 @@ export function CampusMap({ points, theme }: CampusMapProps) {
 
       markersRef.current.push(marker)
     })
-  }, [points])
+  }, [mapError, mapLoaded, points])
 
   if (!token) {
     return (
@@ -124,10 +142,36 @@ export function CampusMap({ points, theme }: CampusMapProps) {
 
   return (
     <div
-      ref={containerRef}
-      className="h-[420px] w-full rounded-card overflow-hidden"
+      className="relative h-[420px] w-full overflow-hidden rounded-card"
       role="region"
       aria-label="Map of Penn State campuses with markers sized by incident count"
-    />
+    >
+      <div ref={containerRef} className="h-full w-full" />
+      {!mapLoaded && !mapError && (
+        <div
+          className="absolute inset-0 flex items-center justify-center text-sm"
+          role="status"
+          style={{ background: 'var(--surface-sunken)', color: 'var(--text-muted)' }}
+        >
+          Loading campus map…
+        </div>
+      )}
+      {mapError && (
+        <div
+          className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-6 text-center text-sm"
+          role="alert"
+          style={{ background: 'var(--surface-sunken)', color: 'var(--text-secondary)' }}
+        >
+          <p>Campus map failed to load: {mapError}</p>
+          <button
+            type="button"
+            className="underline"
+            onClick={() => setRetryVersion((version) => version + 1)}
+          >
+            Retry map
+          </button>
+        </div>
+      )}
+    </div>
   )
 }
