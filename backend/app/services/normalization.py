@@ -263,7 +263,9 @@ def create_source_record_key(
     """
 
     if incident_number:
-        return f"psu:{incident_number.strip()}"
+        normalized_number = incident_number.strip().upper()
+        if normalized_number:
+            return f"psu:{normalized_number}"
 
     identity = {
         "campus": record.get("campus"),
@@ -303,6 +305,8 @@ def normalize_incident(
     # --------------------------------------------------
 
     incident_number = _clean_source_text(record.get("incident_number"))
+    if incident_number:
+        incident_number = incident_number.upper()
     scraper_campus_code = _clean_source_text(
         record.get("campus_code")
     )

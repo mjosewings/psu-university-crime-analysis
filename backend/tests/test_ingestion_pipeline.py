@@ -10,7 +10,10 @@ from sqlalchemy.orm import Session
 from app.services import collector
 from app.services.collector import CollectionResult, collect_incidents
 from app.services.ingestion import run_ingestion
-from app.services.normalization import normalize_incident
+from app.services.normalization import (
+    create_source_record_key,
+    normalize_incident,
+)
 from app.routers.ingestion import get_ingestion_runs
 from app.routers.quality import (
     QuarantineReviewUpdate,
@@ -494,6 +497,52 @@ def test_quality_summary_returns_live_run_and_review_counts(db):
         "label": "Invalid Reported Date",
         "count": 1,
     }]
+
+
+def test_source_identity_normalizes_incident_number_case(db):
+    normalized = normalize_incident(
+        db,
+        make_record(incident_number="24up12345"),
+    )
+
+    assert normalized["incident_number"] == "24UP12345"
+    assert normalized["source_record_key"] == "psu:24UP12345"
+    assert create_source_record_key(
+        "24up12345",
+        make_record(),
+    ) == "psu:24UP12345"
+
+
+def test_quality_lists_report_unpaginated_totals(db):
+    run = run_ingestion(
+        db,
+        source_url="https://example.test/crime-log",
+        days_back=30,
+        collect_fn=fixed_collection([
+            make_record(incident_number="24UPTOTAL1", reported_datetime="not a date"),
+            make_record(incident_number="24UPTOTAL2", reported_datetime="not a date"),
+        ]),
+    )
+
+    quarantine = list_quarantined_records(
+        status="pending",
+        run_id=run["run_id"],
+        limit=1,
+        offset=0,
+        db=db,
+    )
+    issues = list_quality_issues(
+        severity="error",
+        run_id=run["run_id"],
+        limit=1,
+        offset=0,
+        db=db,
+    )
+
+    assert quarantine["total"] == 2
+    assert len(quarantine["data"]) == 1
+    assert issues["total"] == 2
+    assert len(issues["data"]) == 1
 
 
 def test_quality_http_routes_and_patch_cors(db):
