@@ -1,10 +1,11 @@
 :root {
-  --surface-page: #f1f3f6;
+  --surface-page: #f5f6f7;
   --surface-card: #ffffff;
-  --surface-sunken: #e9edf3;
+  --surface-sunken: #f1f3f5;
   --surface-header: #041e42;
-  --surface-header-active: rgba(255, 255, 255, 0.13);
-  --border-hairline: #d7dde7;
+  --surface-header-active: rgba(255, 255, 255, 0.08);
+  --brand-gold: #b89a5c;
+  --border-hairline: #d8dce2;
   --border-header: rgba(255, 255, 255, 0.2);
   --text-primary: #17243a;
   --text-secondary: #4b5a70;
@@ -14,7 +15,7 @@
   --focus-ring: #69a6e2;
 
   --chart-accent: #1e407c;
-  --chart-accent-soft: rgba(30, 64, 124, 0.14);
+  --chart-accent-soft: rgba(184, 154, 92, 0.2);
   --chart-grid: #dfe4ec;
 
   --status-high: #a63d32;
@@ -28,6 +29,7 @@
   --surface-sunken: #222e3e;
   --surface-header: #081321;
   --surface-header-active: rgba(150, 190, 230, 0.14);
+  --brand-gold: #d2b778;
   --border-hairline: #344153;
   --border-header: rgba(255, 255, 255, 0.14);
   --text-primary: #f1f4f8;
@@ -38,7 +40,7 @@
   --focus-ring: #96bee6;
 
   --chart-accent: #8eb3dc;
-  --chart-accent-soft: rgba(142, 179, 220, 0.18);
+  --chart-accent-soft: rgba(210, 183, 120, 0.2);
   --chart-grid: #303d50;
 
   --status-high: #e28b7f;

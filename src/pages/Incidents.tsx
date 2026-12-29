@@ -131,7 +131,7 @@ export function Incidents({ campus }: { campus: string }) {
   return (
     <div className="p-4 flex flex-col gap-6 sm:p-6">
       <Panel>
-        <SectionLabel>Search and filter incidents</SectionLabel>
+        <SectionLabel>Search the daily crime log</SectionLabel>
         <form onSubmit={submitFilters} className="grid gap-3 md:grid-cols-[minmax(12rem,2fr)_1fr_1fr_auto] md:items-end">
           <label className="flex flex-col gap-1 text-xs" style={{ color: 'var(--text-secondary)' }}>
             Search incident, description, location, campus, or offense
@@ -209,7 +209,7 @@ export function Incidents({ campus }: { campus: string }) {
         <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
           <Panel>
             <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-              <SectionLabel>Incident results</SectionLabel>
+              <SectionLabel>Incident records</SectionLabel>
               <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
                 {total === 0 ? '0 results' : `${offset + 1}–${Math.min(offset + PAGE_SIZE, total)} of ${total}`}
               </span>
@@ -219,33 +219,56 @@ export function Incidents({ campus }: { campus: string }) {
                 {total === 0 ? 'No incidents match these filters.' : 'No records on this page. Go to the previous page.'}
               </p>
             ) : (
-              <div className="flex flex-col">
-                {records.map((record) => {
-                  const active = selected?.incident_id === record.incident_id
-                  return (
-                    <button
-                      key={record.incident_id}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => setSelectedId(record.incident_id)}
-                      className="border-b px-2 py-3 text-left last:border-b-0"
-                      style={{
-                        borderColor: 'var(--border-hairline)',
-                        background: active ? 'var(--surface-sunken)' : 'transparent',
-                      }}
-                    >
-                      <span className="block text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
-                        {record.incident_number || `Incident ${record.incident_id}`}
-                      </span>
-                      <span className="mt-1 block truncate text-sm" style={{ color: 'var(--text-secondary)' }}>
-                        {record.nature_of_incident || record.offenses.join(', ') || 'Description unavailable'}
-                      </span>
-                      <span className="mt-1 block truncate text-xs" style={{ color: 'var(--text-muted)' }}>
-                        {record.campus_name || 'Campus unavailable'} · {record.location || 'Location unavailable'}
-                      </span>
-                    </button>
-                  )
-                })}
+              <div className="-mx-4 overflow-x-auto sm:mx-0">
+                <table className="w-full min-w-[640px] border-collapse text-left text-sm">
+                  <thead>
+                    <tr className="border-y" style={{ borderColor: 'var(--border-hairline)', background: 'var(--surface-sunken)' }}>
+                      <th scope="col" className="px-3 py-2 text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--text-secondary)' }}>Incident</th>
+                      <th scope="col" className="px-3 py-2 text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--text-secondary)' }}>Reported</th>
+                      <th scope="col" className="px-3 py-2 text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--text-secondary)' }}>Nature / offense</th>
+                      <th scope="col" className="px-3 py-2 text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--text-secondary)' }}>Location</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {records.map((record) => {
+                      const active = selected?.incident_id === record.incident_id
+                      return (
+                        <tr
+                          key={record.incident_id}
+                          className="border-b"
+                          style={{
+                            borderColor: 'var(--border-hairline)',
+                            background: active ? 'var(--surface-sunken)' : 'transparent',
+                          }}
+                        >
+                          <td className="px-3 py-3 align-top">
+                            <button
+                              type="button"
+                              aria-pressed={active}
+                              onClick={() => setSelectedId(record.incident_id)}
+                              className="text-left font-medium hover:underline"
+                              style={{ color: 'var(--chart-accent)' }}
+                            >
+                              {record.incident_number || `Incident ${record.incident_id}`}
+                            </button>
+                            <span className="mt-1 block text-xs" style={{ color: 'var(--text-muted)' }}>
+                              {record.campus_name || 'Campus unavailable'}
+                            </span>
+                          </td>
+                          <td className="whitespace-nowrap px-3 py-3 align-top text-xs" style={{ color: 'var(--text-secondary)' }}>
+                            {formatDateTime(record.reported_at)}
+                          </td>
+                          <td className="max-w-64 px-3 py-3 align-top" style={{ color: 'var(--text-secondary)' }}>
+                            {record.nature_of_incident || record.offenses.join(', ') || 'Description unavailable'}
+                          </td>
+                          <td className="max-w-48 px-3 py-3 align-top text-xs" style={{ color: 'var(--text-secondary)' }}>
+                            {record.location || 'Location unavailable'}
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
               </div>
             )}
 

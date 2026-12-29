@@ -26,67 +26,49 @@ interface SidebarProps {
 
 export function Sidebar({ active, onSelect }: SidebarProps) {
   return (
-    <>
-      <aside className="hidden md:flex w-56 shrink-0 flex-col gap-1 border-r px-3 py-6"
-        style={{ borderColor: 'var(--border-header)', background: 'var(--surface-header)' }}>
-        <div className="px-3 pb-6">
+    <aside className="border-b" style={{ borderColor: 'var(--border-header)', background: 'var(--surface-header)' }}>
+      <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-4 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+        <div className="flex items-center gap-3">
           <img
             src={psuMark}
             alt="Penn State mark"
-            className="mb-4 h-auto w-full max-w-[174px]"
+            className="h-10 w-auto"
           />
-          <p className="font-display text-lg leading-tight" style={{ color: 'var(--text-header)' }}>
-            Campus safety
-          </p>
-          <p className="text-xs mt-1" style={{ color: 'var(--text-header-muted)' }}>
-            Independent student project
-          </p>
+          <div>
+            <p className="font-display text-xl leading-tight" style={{ color: 'var(--text-header)' }}>
+              Campus safety
+            </p>
+            <p className="mt-1 text-xs" style={{ color: 'var(--text-header-muted)' }}>
+              Independent student project
+            </p>
+          </div>
         </div>
-        {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
-          const isActive = id === active
-          return (
-            <button
-              key={id}
-              type="button"
-              onClick={() => onSelect(id)}
-              aria-current={isActive ? 'page' : undefined}
-              className="flex items-center gap-3 rounded-card px-3 py-2 text-sm text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-              style={{
-                color: isActive ? 'var(--text-header)' : 'var(--text-header-muted)',
-                background: isActive ? 'var(--surface-header-active)' : 'transparent',
-                fontWeight: isActive ? 500 : 400,
-              }}
-            >
-              <Icon size={17} strokeWidth={1.75} />
-              {label}
-            </button>
-          )
-        })}
-      </aside>
-      <nav className="md:hidden overflow-x-auto border-b" aria-label="Primary navigation" style={{ borderColor: 'var(--border-header)', background: 'var(--surface-header)' }}>
-        <div className="flex w-max min-w-full gap-1 px-2 py-2">
-          {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
-            const isActive = id === active
-            return (
-              <button
-                key={id}
-                type="button"
-                onClick={() => onSelect(id)}
-                aria-current={isActive ? 'page' : undefined}
-                className="flex shrink-0 items-center gap-2 rounded-card px-3 py-2 text-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-                style={{
-                  color: isActive ? 'var(--text-header)' : 'var(--text-header-muted)',
-                  background: isActive ? 'var(--surface-header-active)' : 'transparent',
-                  fontWeight: isActive ? 500 : 400,
-                }}
-              >
-                <Icon size={15} strokeWidth={1.75} />
-                {label}
-              </button>
-            )
-          })}
-        </div>
-      </nav>
-    </>
+        <nav className="-mx-4 overflow-x-auto sm:-mx-6 lg:mx-0" aria-label="Primary navigation">
+          <div className="flex w-max min-w-full gap-1 px-2 sm:px-4 lg:min-w-0 lg:justify-end lg:px-0">
+            {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
+              const isActive = id === active
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => onSelect(id)}
+                  aria-current={isActive ? 'page' : undefined}
+                  className="flex shrink-0 items-center gap-2 rounded px-3 py-2 text-xs transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 sm:text-sm"
+                  style={{
+                    color: isActive ? 'var(--text-header)' : 'var(--text-header-muted)',
+                    background: isActive ? 'var(--surface-header-active)' : 'transparent',
+                    boxShadow: isActive ? 'inset 0 -2px var(--brand-gold)' : 'none',
+                    fontWeight: isActive ? 500 : 400,
+                  }}
+                >
+                  <Icon size={15} strokeWidth={1.75} />
+                  {label}
+                </button>
+              )
+            })}
+          </div>
+        </nav>
+      </div>
+    </aside>
   )
 }
