@@ -100,8 +100,6 @@ Before submitting a change:
 3. Confirm API and frontend environment variables match the intended
    origins and database.
 
-The campus-normalization tests in `backend/tests/test_normalization.py`
-connect directly to `DATABASE_URL`. They require the base `campuses` and
-`campus_codes` tables and mapping rows; an empty or placeholder database will
-cause collection or assertion failures even though the rest of the suite may
-pass.
+The campus-normalization tests in `backend/tests/test_normalization.py` use
+an in-memory SQLite fixture with representative `campuses` and `campus_codes`
+rows, so they do not require a provisioned PostgreSQL database.

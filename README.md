@@ -136,8 +136,8 @@ npm run build
 
 There is currently no npm test script; the backend test suite and frontend
 production build are the repository's automated verification commands.
-The normalization tests connect to the configured `DATABASE_URL` and require
-a provisioned campus schema and campus mappings; they are not self-contained.
+The normalization tests use a self-contained SQLite fixture with representative
+campus names and source-code mappings.
 
 ## Development
 
