@@ -120,20 +120,27 @@ def list_quarantined_records(
         raise HTTPException(status_code=400, detail="Invalid quarantine status.")
 
     query = "SELECT * FROM incident_quarantine WHERE 1 = 1"
+    count_query = "SELECT COUNT(*) FROM incident_quarantine WHERE 1 = 1"
     params: dict[str, object] = {"limit": limit, "offset": offset}
+    count_params: dict[str, object] = {}
 
     if status:
         query += " AND status = :status"
+        count_query += " AND status = :status"
         params["status"] = status
+        count_params["status"] = status
 
     if run_id is not None:
         query += " AND run_id = :run_id"
+        count_query += " AND run_id = :run_id"
         params["run_id"] = run_id
+        count_params["run_id"] = run_id
 
     query += " ORDER BY created_at DESC, quarantine_id DESC LIMIT :limit OFFSET :offset"
     rows = db.execute(text(query), params).mappings().all()
+    total = db.execute(text(count_query), count_params).scalar_one()
     return {
-        "total": len(rows),
+        "total": total,
         "data": [_decode_json_fields(dict(row)) for row in rows],
     }
 
@@ -171,22 +178,31 @@ def list_quality_issues(
         raise HTTPException(status_code=400, detail="Invalid issue severity.")
 
     query = "SELECT * FROM data_quality_issues WHERE 1 = 1"
+    count_query = "SELECT COUNT(*) FROM data_quality_issues WHERE 1 = 1"
     params: dict[str, object] = {"limit": limit, "offset": offset}
+    count_params: dict[str, object] = {}
 
     if severity:
         query += " AND severity = :severity"
+        count_query += " AND severity = :severity"
         params["severity"] = severity
+        count_params["severity"] = severity
 
     if resolved is not None:
-        query += " AND resolved_at IS " + ("NOT " if resolved else "") + "NULL"
+        resolved_filter = " AND resolved_at IS " + ("NOT " if resolved else "") + "NULL"
+        query += resolved_filter
+        count_query += resolved_filter
 
     if run_id is not None:
         query += " AND run_id = :run_id"
+        count_query += " AND run_id = :run_id"
         params["run_id"] = run_id
+        count_params["run_id"] = run_id
 
     query += " ORDER BY created_at DESC, issue_id DESC LIMIT :limit OFFSET :offset"
     rows = db.execute(text(query), params).mappings().all()
-    return {"total": len(rows), "data": [dict(row) for row in rows]}
+    total = db.execute(text(count_query), count_params).scalar_one()
+    return {"total": total, "data": [dict(row) for row in rows]}
 
 
 @router.patch("/quarantine/{quarantine_id}")
