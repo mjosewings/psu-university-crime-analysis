@@ -18,7 +18,6 @@ export function Topbar({ campuses, campus, onCampusChange, title, subtitle }: To
           src={psuMark}
           alt="Penn State mark"
           className="h-8 w-auto shrink-0 sm:hidden"
-          style={{ filter: 'brightness(0) invert(1)' }}
         />
         <div className="min-w-0">
           <h1 className="font-display text-xl sm:text-2xl" style={{ color: 'var(--text-header)' }}>

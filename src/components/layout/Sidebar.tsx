@@ -34,7 +34,6 @@ export function Sidebar({ active, onSelect }: SidebarProps) {
             src={psuMark}
             alt="Penn State mark"
             className="mb-4 h-auto w-full max-w-[174px]"
-            style={{ filter: 'brightness(0) invert(1)' }}
           />
           <p className="font-display text-lg leading-tight" style={{ color: 'var(--text-header)' }}>
             Campus safety
