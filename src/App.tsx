@@ -26,8 +26,8 @@ function initialDateRange(): DateRange {
 }
 
 const PAGE_TITLES: Record<PageId, { title: string; subtitle: string }> = {
-  overview: { title: 'Campus safety overview', subtitle: 'Sourced from the public daily crime log, scraped and refreshed daily' },
-  incidents: { title: 'Incident explorer', subtitle: 'Search, filter, and inspect live incident records' },
+  overview: { title: 'Campus safety overview', subtitle: 'An independent view of incidents reported in Penn State’s public daily crime log' },
+  incidents: { title: 'Daily crime log', subtitle: 'Search and review publicly reported incidents across Penn State campuses' },
   campuses: { title: 'Campuses', subtitle: 'Date-filtered incident comparisons across campuses' },
   offenses: { title: 'Offense types', subtitle: 'Offense counts and incident share for the current filters' },
   timeline: { title: 'Timeline', subtitle: 'Date-filtered incident trends and recent reported records' },
@@ -45,7 +45,7 @@ export default function App() {
 
   return (
     <ThemeProvider>
-      <div className="min-h-screen flex flex-col md:flex-row" style={{ background: 'var(--surface-page)' }}>
+      <div className="min-h-screen flex flex-col" style={{ background: 'var(--surface-page)' }}>
         <Sidebar active={page} onSelect={setPage} />
         <div className="flex-1 flex flex-col min-w-0">
           <Topbar
