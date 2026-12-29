@@ -1,20 +1,12 @@
-export type Severity = 'low' | 'medium' | 'high'
-export type Status = 'Closed' | 'Under investigation' | 'Referred'
-
-export interface Incident {
-  id: number
-  campus: string
-  location: string
-  offense: string
-  severity: Severity
-  occurred_at: string
-  reported_at: string
-  status: Status
-}
-
-export interface IncidentDataset {
-  generated_at: string
-  campuses: string[]
-  offense_types: string[]
-  incidents: Incident[]
+export interface IncidentRecord {
+  incident_id: number
+  incident_number: string | null
+  campus_id: number | null
+  campus_name: string | null
+  reported_at: string | null
+  occurred_start: string | null
+  occurred_end: string | null
+  nature_of_incident: string | null
+  location: string | null
+  offenses: string[]
 }

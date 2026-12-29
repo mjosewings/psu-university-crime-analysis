@@ -1,10 +1,4 @@
-import type { Incident } from '../../types/incident'
-
-const SEVERITY_COLOR: Record<string, string> = {
-  high: 'var(--status-high)',
-  medium: 'var(--status-medium)',
-  low: 'var(--status-low)',
-}
+import type { IncidentRecord } from '../../types/incident'
 
 function formatTime(iso: string) {
   return new Date(iso).toLocaleString(undefined, {
@@ -15,7 +9,7 @@ function formatTime(iso: string) {
   })
 }
 
-export function RecentIncidents({ incidents }: { incidents: Incident[] }) {
+export function RecentIncidents({ incidents }: { incidents: IncidentRecord[] }) {
   if (incidents.length === 0) {
     return (
       <p className="text-sm py-6 text-center" style={{ color: 'var(--text-muted)' }}>
@@ -28,24 +22,24 @@ export function RecentIncidents({ incidents }: { incidents: Incident[] }) {
     <div className="flex flex-col">
       {incidents.map((incident) => (
         <div
-          key={incident.id}
+          key={incident.incident_id}
           className="flex items-start gap-3 py-2.5 border-b last:border-b-0"
           style={{ borderColor: 'var(--border-hairline)' }}
         >
           <span
             className="mt-1.5 h-1.5 w-1.5 rounded-full shrink-0"
-            style={{ background: SEVERITY_COLOR[incident.severity] }}
+            style={{ background: 'var(--chart-accent)' }}
           />
           <div className="min-w-0 flex-1">
             <p className="text-sm truncate" style={{ color: 'var(--text-primary)' }}>
-              {incident.offense}
+              {incident.nature_of_incident || incident.offenses.join(', ') || incident.incident_number || 'Incident'}
             </p>
             <p className="text-xs truncate" style={{ color: 'var(--text-secondary)' }}>
-              {incident.location} &middot; {incident.campus}
+              {incident.location || 'Location unavailable'} &middot; {incident.campus_name || 'Campus unavailable'}
             </p>
           </div>
           <span className="font-mono text-[11px] whitespace-nowrap pt-0.5" style={{ color: 'var(--text-muted)' }}>
-            {formatTime(incident.occurred_at)}
+            {incident.reported_at ? formatTime(incident.reported_at) : 'Date unavailable'}
           </span>
         </div>
       ))}

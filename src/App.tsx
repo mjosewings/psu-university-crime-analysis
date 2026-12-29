@@ -6,48 +6,73 @@ import { Overview } from './pages/Overview'
 import { Campuses } from './pages/Campuses'
 import { OffenseTypes } from './pages/OffenseTypes'
 import { Timeline } from './pages/Timeline'
+import { Incidents } from './pages/Incidents'
+import { Quality } from './pages/Quality'
+import { useCampuses } from './hooks/useCampuses'
+import { DateRangeControls } from './components/filters/DateRangeControls'
+import { LoadingState } from './components/feedback/LoadingState'
+import type { DateRange } from './types/api'
 
 const MapPage = lazy(() => import('./pages/MapPage').then((m) => ({ default: m.MapPage })))
 
-const CAMPUS_LIST = ['University Park', 'Abington', 'Berks', 'Behrend', 'Harrisburg', 'Altoona']
+function initialDateRange(): DateRange {
+  const end = new Date()
+  const start = new Date(end)
+  start.setUTCDate(start.getUTCDate() - 29)
+  return {
+    start_date: start.toISOString().slice(0, 10),
+    end_date: end.toISOString().slice(0, 10),
+  }
+}
 
 const PAGE_TITLES: Record<PageId, { title: string; subtitle: string }> = {
   overview: { title: 'Campus safety overview', subtitle: 'Sourced from the public daily crime log, scraped and refreshed daily' },
-  campuses: { title: 'Campuses', subtitle: 'Comparing incident volume and top offenses across campuses' },
-  offenses: { title: 'Offense types', subtitle: 'Breakdown of reported offenses and their share of total incidents' },
-  timeline: { title: 'Timeline', subtitle: 'Longer-range trend, time-of-day patterns, and the full incident log' },
+  incidents: { title: 'Incident explorer', subtitle: 'Search, filter, and inspect live incident records' },
+  campuses: { title: 'Campuses', subtitle: 'Date-filtered incident comparisons across campuses' },
+  offenses: { title: 'Offense types', subtitle: 'Offense counts and incident share for the current filters' },
+  timeline: { title: 'Timeline', subtitle: 'Date-filtered incident trends and recent reported records' },
+  quality: { title: 'Data quality', subtitle: 'Quarantine review, validation issues, and ingestion history' },
   map: { title: 'Map', subtitle: 'Geographic view of incidents by campus' },
 }
 
 export default function App() {
   const [campus, setCampus] = useState('All campuses')
   const [page, setPage] = useState<PageId>('overview')
+  const [dateRange, setDateRange] = useState<DateRange>(initialDateRange)
+  const campuses = useCampuses()
+  const campusNames = campuses.data?.data.map((item) => item.campus_name) ?? []
+  const showDateRange = page === 'campuses' || page === 'offenses' || page === 'timeline' || page === 'map'
 
   return (
     <ThemeProvider>
-      <div className="min-h-screen flex" style={{ background: 'var(--surface-page)' }}>
+      <div className="min-h-screen flex flex-col md:flex-row" style={{ background: 'var(--surface-page)' }}>
         <Sidebar active={page} onSelect={setPage} />
         <div className="flex-1 flex flex-col min-w-0">
           <Topbar
-            campuses={CAMPUS_LIST}
+            campuses={campusNames}
             campus={campus}
             onCampusChange={setCampus}
             title={PAGE_TITLES[page].title}
             subtitle={PAGE_TITLES[page].subtitle}
           />
+          {showDateRange && (
+            <div className="px-4 pt-3 sm:px-6 sm:pt-4">
+              <DateRangeControls value={dateRange} onApply={setDateRange} />
+            </div>
+          )}
           {page === 'overview' && <Overview campus={campus} />}
-          {page === 'campuses' && <Campuses />}
-          {page === 'offenses' && <OffenseTypes campus={campus} />}
-          {page === 'timeline' && <Timeline campus={campus} />}
+          {page === 'incidents' && <Incidents campus={campus} />}
+          {page === 'campuses' && <Campuses campus={campus} dateRange={dateRange} />}
+          {page === 'offenses' && <OffenseTypes campus={campus} dateRange={dateRange} />}
+          {page === 'timeline' && <Timeline campus={campus} dateRange={dateRange} />}
+          {page === 'quality' && <Quality />}
           {page === 'map' && (
             <Suspense
               fallback={
-                <p className="p-6 text-sm" style={{ color: 'var(--text-muted)' }}>
-                  Loading map…
-                </p>
+                <div className="p-4 sm:p-6"><LoadingState label="Loading map" /></div>
               }
             >
-              <MapPage />
+              <MapPage campus={campus} dateRange={dateRange} />
             </Suspense>
           )}
         </div>

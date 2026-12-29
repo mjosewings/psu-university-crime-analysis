@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
-import { fetchQualitySummary, type QualitySummary } from '../../api/client'
+import { useQualitySummary } from '../../hooks/useQuality'
 import { Panel, SectionLabel } from '../layout/Panel'
+import { LoadingState } from '../feedback/LoadingState'
 
 const REVIEW_STATES = [
   { key: 'pending', label: 'Pending review' },
@@ -9,38 +9,27 @@ const REVIEW_STATES = [
 ] as const
 
 export function DataQualityMonitor() {
-  const [summary, setSummary] = useState<QualitySummary | null>(null)
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    let cancelled = false
-    fetchQualitySummary()
-      .then((data) => {
-        if (!cancelled) setSummary(data)
-      })
-      .catch((cause: unknown) => {
-        if (!cancelled) {
-          setError(cause instanceof Error ? cause.message : 'Quality data is unavailable.')
-        }
-      })
-
-    return () => {
-      cancelled = true
-    }
-  }, [])
+  const { data: summary, loading, error, refresh } = useQualitySummary()
 
   return (
     <Panel>
       <SectionLabel>Data quality monitor</SectionLabel>
       {error ? (
-        <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
-          Live quality data is unavailable. Start the API or set{' '}
-          <code>VITE_API_URL</code> to its base URL.
-        </p>
-      ) : !summary ? (
-        <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
-          Loading quality data…
-        </p>
+        <div>
+          <p className="text-sm" role="alert" style={{ color: 'var(--status-high)' }}>
+            Live quality data is unavailable: {error.message}
+          </p>
+          <button
+            type="button"
+            onClick={refresh}
+            className="mt-2 text-sm underline"
+            style={{ color: 'var(--text-secondary)' }}
+          >
+            Retry
+          </button>
+        </div>
+      ) : loading || !summary ? (
+        <LoadingState label="Loading data quality summary" />
       ) : (
         <div className="grid gap-5 md:grid-cols-[1fr_2fr]">
           <div>

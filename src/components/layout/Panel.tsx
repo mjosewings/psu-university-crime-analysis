@@ -2,9 +2,9 @@ import type { ReactNode } from 'react'
 
 export function SectionLabel({ children }: { children: ReactNode }) {
   return (
-    <p className="text-xs mb-2" style={{ color: 'var(--text-secondary)' }}>
+    <h2 className="mb-3 text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
       {children}
-    </p>
+    </h2>
   )
 }
 

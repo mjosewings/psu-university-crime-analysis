@@ -1,0 +1,28 @@
+# JavaScript dependencies and build output
+node_modules/
+dist/
+*.local
+
+# Local environment files (safe examples remain trackable)
+.env
+.env.*
+!.env.example
+
+# Python environments, caches, and test output
+.venv/
+**/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local databases and TypeScript build metadata
+*.db
+*.sqlite
+*.sqlite3
+*.tsbuildinfo
+
+# Local IDE and agent state
+.idea/
+.junie/

@@ -7,7 +7,6 @@ export interface MapPoint {
   lat: number
   lng: number
   count: number
-  topLocation: string
 }
 
 interface CampusMapProps {
@@ -76,19 +75,37 @@ export function CampusMap({ points, theme }: CampusMapProps) {
       el.style.border = '2px solid white'
       el.style.boxShadow = '0 1px 4px rgba(0,0,0,0.35)'
       el.style.cursor = 'pointer'
+      el.style.outline = 'none'
+      el.setAttribute('role', 'button')
+      el.setAttribute('tabindex', '0')
+      el.setAttribute('aria-label', `${point.name}, ${point.count} incidents in the selected date range. Approximate campus center.`)
 
-      const popup = new mapboxgl.Popup({ offset: size / 2 + 6, closeButton: false }).setHTML(
-        `<div style="font-family: Inter, sans-serif; font-size: 12px; color: #1c1f26;">
-           <strong>${point.name}</strong><br/>
-           ${point.count} incidents (30d)<br/>
-           <span style="color:#565c6b;">Most-reported: ${point.topLocation}</span>
-         </div>`,
-      )
+      const popupContent = document.createElement('div')
+      popupContent.style.fontFamily = 'Inter, sans-serif'
+      popupContent.style.fontSize = '12px'
+      popupContent.style.color = '#1c1f26'
+      const name = document.createElement('strong')
+      name.textContent = point.name
+      const count = document.createElement('p')
+      count.textContent = `${point.count} incidents in the selected date range`
+      count.style.margin = '4px 0 0'
+      popupContent.append(name, count)
+
+      const popup = new mapboxgl.Popup({ offset: size / 2 + 6, closeButton: false }).setDOMContent(popupContent)
 
       const marker = new mapboxgl.Marker({ element: el })
         .setLngLat([point.lng, point.lat])
         .setPopup(popup)
         .addTo(mapRef.current!)
+
+      el.addEventListener('focus', () => { el.style.outline = '3px solid var(--focus-ring)' })
+      el.addEventListener('blur', () => { el.style.outline = 'none' })
+      el.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault()
+          marker.togglePopup()
+        }
+      })
 
       markersRef.current.push(marker)
     })
@@ -109,7 +126,7 @@ export function CampusMap({ points, theme }: CampusMapProps) {
     <div
       ref={containerRef}
       className="h-[420px] w-full rounded-card overflow-hidden"
-      role="img"
+      role="region"
       aria-label="Map of Penn State campuses with markers sized by incident count"
     />
   )
