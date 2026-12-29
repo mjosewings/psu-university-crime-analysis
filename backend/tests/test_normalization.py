@@ -1,4 +1,7 @@
 
+import os
+
+import pytest
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import Session
 
@@ -8,6 +11,12 @@ from app.services.normalization import (
 )
 
 from app.core.config import settings
+
+
+pytestmark = pytest.mark.skipif(
+    os.getenv("RUN_LIVE_DATABASE_TESTS") != "1",
+    reason="Set RUN_LIVE_DATABASE_TESTS=1 to verify campus resolution against PostgreSQL.",
+)
 
 
 # Use the same database configuration as the application.
