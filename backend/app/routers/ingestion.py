@@ -107,11 +107,13 @@ def get_quality_issues(
     """
 
     params = {"limit": limit}
+    count_params = {}
 
     if severity:
         count_query += " AND q.severity = :severity"
         query += " AND q.severity = :severity"
         params["severity"] = severity
+        count_params["severity"] = severity
 
     if resolved:
         count_query += " AND q.resolved_at IS NOT NULL"
@@ -129,7 +131,7 @@ def get_quality_issues(
         text(query),
         params,
     ).mappings().all()
-    total = db.execute(text(count_query), params).scalar_one()
+    total = db.execute(text(count_query), count_params).scalar_one()
 
     return {
         "total": total,

@@ -11,7 +11,7 @@ from app.services import collector
 from app.services.collector import CollectionResult, collect_incidents
 from app.services.ingestion import run_ingestion
 from app.services.normalization import normalize_incident
-from app.routers.ingestion import get_ingestion_runs
+from app.routers.ingestion import get_ingestion_runs, get_quality_issues
 from app.routers.quality import (
     QuarantineReviewUpdate,
     get_quality_summary,
@@ -478,7 +478,7 @@ def test_quality_summary_returns_live_run_and_review_counts(db):
 
 
 def test_quality_lists_report_unfiltered_totals(db):
-    run_ingestion(
+    run = run_ingestion(
         db,
         source_url="https://example.test/crime-log",
         days_back=30,
@@ -491,7 +491,7 @@ def test_quality_lists_report_unfiltered_totals(db):
 
     quarantine = list_quarantined_records(
         status="pending",
-        run_id=None,
+        run_id=run["run_id"],
         limit=1,
         offset=0,
         db=db,
@@ -499,9 +499,15 @@ def test_quality_lists_report_unfiltered_totals(db):
     issues = list_quality_issues(
         severity="error",
         resolved=False,
-        run_id=None,
+        run_id=run["run_id"],
         limit=1,
         offset=0,
+        db=db,
+    )
+    legacy_issues = get_quality_issues(
+        severity="error",
+        resolved=False,
+        limit=1,
         db=db,
     )
 
@@ -509,6 +515,8 @@ def test_quality_lists_report_unfiltered_totals(db):
     assert len(quarantine["data"]) == 1
     assert issues["total"] == 3
     assert len(issues["data"]) == 1
+    assert legacy_issues["total"] == 3
+    assert len(legacy_issues["data"]) == 1
 
 
 def test_quality_http_routes_and_patch_cors(db):

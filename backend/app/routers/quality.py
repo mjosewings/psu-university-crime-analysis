@@ -122,19 +122,22 @@ def list_quarantined_records(
     count_query = "SELECT COUNT(*) FROM incident_quarantine WHERE 1 = 1"
     query = "SELECT * FROM incident_quarantine WHERE 1 = 1"
     params: dict[str, object] = {"limit": limit, "offset": offset}
+    count_params: dict[str, object] = {}
 
     if status:
         count_query += " AND status = :status"
         query += " AND status = :status"
         params["status"] = status
+        count_params["status"] = status
 
     if run_id is not None:
         count_query += " AND run_id = :run_id"
         query += " AND run_id = :run_id"
         params["run_id"] = run_id
+        count_params["run_id"] = run_id
 
     query += " ORDER BY created_at DESC, quarantine_id DESC LIMIT :limit OFFSET :offset"
-    total = db.execute(text(count_query), params).scalar_one()
+    total = db.execute(text(count_query), count_params).scalar_one()
     rows = db.execute(text(query), params).mappings().all()
     return {
         "total": total,
@@ -177,11 +180,13 @@ def list_quality_issues(
     count_query = "SELECT COUNT(*) FROM data_quality_issues WHERE 1 = 1"
     query = "SELECT * FROM data_quality_issues WHERE 1 = 1"
     params: dict[str, object] = {"limit": limit, "offset": offset}
+    count_params: dict[str, object] = {}
 
     if severity:
         count_query += " AND severity = :severity"
         query += " AND severity = :severity"
         params["severity"] = severity
+        count_params["severity"] = severity
 
     if resolved is not None:
         count_query += " AND resolved_at IS " + ("NOT " if resolved else "") + "NULL"
@@ -191,9 +196,10 @@ def list_quality_issues(
         count_query += " AND run_id = :run_id"
         query += " AND run_id = :run_id"
         params["run_id"] = run_id
+        count_params["run_id"] = run_id
 
     query += " ORDER BY created_at DESC, issue_id DESC LIMIT :limit OFFSET :offset"
-    total = db.execute(text(count_query), params).scalar_one()
+    total = db.execute(text(count_query), count_params).scalar_one()
     rows = db.execute(text(query), params).mappings().all()
     return {"total": total, "data": [dict(row) for row in rows]}
 
