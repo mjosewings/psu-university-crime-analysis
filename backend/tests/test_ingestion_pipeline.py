@@ -226,6 +226,25 @@ def test_scraper_extracts_four_letter_campus_code():
     assert record["campus_code"] == "PSHI"
 
 
+def test_scraper_preserves_multiple_offense_fields():
+    html = """
+        <div class="views-row">
+            <span class="field--name-title">24UP12345</span>
+            <div class="field--name-field-reported">
+                <div class="field__item">12/27/2026 9:57 PM</div>
+            </div>
+            <div class="field--name-field-offenses1">
+                <div class="field__item">Theft</div>
+                <div class="field__item">Criminal Trespass</div>
+            </div>
+        </div>
+    """
+
+    record = collector.scraper.parse_incidents(html, "All campuses")[0]
+
+    assert record["offenses"] == "Theft\nCriminal Trespass"
+
+
 def test_scraper_marks_collection_partial_when_an_incident_block_cannot_be_parsed(
         monkeypatch,
 ):
