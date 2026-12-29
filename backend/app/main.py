@@ -1,8 +1,12 @@
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from sqlalchemy import text
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.config import settings
 from app.db.session import engine
@@ -10,6 +14,7 @@ from app.db.session import engine
 from app.routers import (
     overview,
     incidents,
+    analytics,
     campuses,
     ingestion,
     quality,
@@ -23,8 +28,63 @@ app = FastAPI(
         "Independent public-safety analytics research project "
         "using Penn State Daily Crime Log data."
     ),
-    debug=settings.DEBUG,
+    debug=False,
 )
+
+
+@app.exception_handler(StarletteHTTPException)
+async def http_exception_handler(
+        request: Request,
+        exc: StarletteHTTPException,
+):
+    detail = exc.detail
+    message = detail if isinstance(detail, str) else "Request failed."
+    details = None if isinstance(detail, str) else detail
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={
+            "error": {
+                "code": f"HTTP_{exc.status_code}",
+                "message": message,
+                "details": jsonable_encoder(details),
+            },
+        },
+        headers=exc.headers,
+    )
+
+
+@app.exception_handler(RequestValidationError)
+async def request_validation_exception_handler(
+        request: Request,
+        exc: RequestValidationError,
+):
+    return JSONResponse(
+        status_code=422,
+        content={
+            "error": {
+                "code": "VALIDATION_ERROR",
+                "message": "Request validation failed.",
+                "details": jsonable_encoder(exc.errors()),
+            },
+        },
+    )
+
+
+@app.exception_handler(Exception)
+async def unhandled_exception_handler(
+        request: Request,
+        exc: Exception,
+):
+    return JSONResponse(
+        status_code=500,
+        content={
+            "error": {
+                "code": "INTERNAL_SERVER_ERROR",
+                "message": "An unexpected error occurred.",
+                "details": None,
+            },
+        },
+    )
 
 
 app.add_middleware(
@@ -48,6 +108,12 @@ app.include_router(
     incidents.router,
     prefix="/api/v1/incidents",
     tags=["Incidents"],
+)
+
+app.include_router(
+    analytics.router,
+    prefix="/api/v1/analytics",
+    tags=["Analytics"],
 )
 
 app.include_router(

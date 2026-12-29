@@ -4,12 +4,13 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
+from app.schemas.overview import OverviewResponse
 
 
 router = APIRouter()
 
 
-@router.get("/")
+@router.get("/", response_model=OverviewResponse)
 def get_overview(
         db: Session = Depends(get_db),
 ):
@@ -53,7 +54,7 @@ def get_overview(
                             c.campus_id,
                             c.campus_name
 
-                        ORDER BY incident_count DESC
+                        ORDER BY incident_count DESC, c.campus_name ASC
                         """)
 
     campus_rows = db.execute(
@@ -109,7 +110,7 @@ def get_overview(
                               ot.offense_code,
                               ot.description
 
-                          ORDER BY incident_count DESC
+                          ORDER BY incident_count DESC, ot.offense_code ASC
 
                               LIMIT 10
                           """)

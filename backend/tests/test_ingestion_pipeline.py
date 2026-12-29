@@ -226,6 +226,38 @@ def test_scraper_extracts_four_letter_campus_code():
     assert record["campus_code"] == "PSHI"
 
 
+def test_scraper_marks_collection_partial_when_an_incident_block_cannot_be_parsed(
+        monkeypatch,
+):
+    class FakeResponse:
+        text = "<html><div class='views-row'></div>" + "x" * 600 + "</html>"
+
+        def raise_for_status(self):
+            return None
+
+    class FakeRequestSession(FakeSession):
+        def __init__(self):
+            super().__init__()
+            self.headers = {}
+
+        def get(self, url, params, timeout):
+            return FakeResponse()
+
+    monkeypatch.setattr(collector.scraper._scraper.time, "sleep", lambda seconds: None)
+
+    result = collector.scraper.scrape_campus_with_stats(
+        campus_filter="1",
+        campus_label="University Park",
+        start_date="12/27/2026",
+        end_date="12/27/2026",
+        session=FakeRequestSession(),
+    )
+
+    assert result["complete"] is False
+    assert result["pages_fetched"] == 1
+    assert any("incident block 0" in error for error in result["errors"])
+
+
 def test_normalization_resolves_hyphenated_pshi_number_from_database(db):
     record = make_record(
         campus="All campuses",
