@@ -18,6 +18,68 @@ from a FastAPI service backed by PostgreSQL.
 - Quarantine review, validation-issue history, and ingestion-run monitoring.
 - Responsive layouts and coordinated light/dark themes.
 
+## Dashboard preview
+
+The screenshots below illustrate the dashboard's user experience with representative
+data. Live values are supplied by the configured PostgreSQL-backed API.
+
+### Overview
+
+The overview provides an at-a-glance executive summary of campus safety reporting,
+including incident totals, 30-day activity, active campuses, and a 15-day change
+indicator. Supporting panels visualize recent trends, leading offense categories,
+campus comparisons, data-quality status, and the latest reported incidents.
+
+![Campus Safety Dashboard overview](assets/screenshots/overview.png)
+
+### Incident records
+
+The incident workspace supports searchable, paginated review of daily crime-log
+records. Users can apply text, reported-date, and campus filters, then inspect
+reported date, occurrence period, location, offense codes, and incident details.
+
+![Incident records and details](assets/screenshots/incidents.png)
+
+### Campus analysis
+
+The campus view compares incident volume across Penn State campuses and supports
+date-range filtering for focused, time-bounded analysis.
+
+![Campus incident comparison](assets/screenshots/campuses.png)
+
+### Offense analysis
+
+The offense-types view ranks reported offense categories by incident count, making
+it easier to identify the most prevalent categories for the selected campus and
+reporting period.
+
+![Offense type analysis](assets/screenshots/offenses.png)
+
+### Timeline
+
+The timeline view presents incident activity across a selected date range and pairs
+historical trends with a feed of recent reported records. It supports both campus
+selection and configurable reporting periods.
+
+![Incident timeline](assets/screenshots/timeline.png)
+
+### Data quality
+
+The data-quality workspace monitors ingestion health and provides a structured
+review workflow for quarantined records, validation issues, and ingestion-run
+history. It helps operators distinguish records that need review from records that
+have been accepted or resolved.
+
+![Data-quality monitoring and review](assets/screenshots/data-quality.png)
+
+### Campus map
+
+The map view presents a geographic perspective on campus activity and applies the
+selected campus and date-range filters. When a public Mapbox token is configured,
+the frontend renders interactive campus geography.
+
+![Campus map](assets/screenshots/map.png)
+
 ## Repository layout
 
 - `src/` — Vite frontend, typed API client, hooks, charts, and pages.
